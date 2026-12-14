@@ -2,7 +2,7 @@
 
 Usage: python tools/music_picker.py
 Reads every videos/*/video.json that has "music_options": [{"name", "url"}], where url is a
-direct link to the track (or a file path relative to videos/).
+direct link to the track, or a file path inside videos/ (the server only serves that folder).
 """
 import json
 
