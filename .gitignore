@@ -1,0 +1,19 @@
+# Your footage, renders and models stay on your computer
+.venv/
+__pycache__/
+tools/models/
+footage/*
+!footage/README.md
+videos/*/work/
+videos/*/out/
+videos/*/final-candidates/
+videos/*/words.json
+videos/transcripts/
+videos/proxies/
+videos/cut-picker.html
+videos/music-picker.html
+assets/music/*
+!assets/music/README.md
+assets/broll/*
+!assets/broll/README.md
+.claude/settings.local.json

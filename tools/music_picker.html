@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music picker</title>
+<style>
+  body{font:15px/1.4 system-ui,sans-serif;margin:0;padding:20px;background:#f4f2ee;color:#1d1b19}
+  section{display:flex;flex-wrap:wrap;gap:16px;background:#fff;border-radius:10px;padding:14px;margin-bottom:16px}
+  video{width:220px;aspect-ratio:9/16;background:#000;border-radius:8px}
+  label{display:block;padding:7px 0;cursor:pointer}
+  textarea{width:100%;max-width:520px;height:92px;font:inherit;padding:8px}
+  button{font:inherit;padding:6px 14px}
+</style>
+<h1>Music picker</h1>
+<p>Press play on a video, then switch tracks. Set the level so the voice stays clear, then copy your choices to Claude.</p>
+<div id="list"></div>
+<h2>My music</h2>
+<textarea id="picks" readonly></textarea><br>
+<button id="copy">Copy</button>
+<script>
+const videos = __DATA__;
+const chosen = {};
+let level = 0.1;
+const players = [];
+function report(){
+  document.getElementById("picks").value =
+    videos.map(v => `${v.title}: ${chosen[v.title] || "(not chosen)"}`).join("\n") + `\nMusic level: ${Math.round(level*100)}%`;
+}
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+videos.forEach((v, n) => {
+  const section = el("section"), side = el("div"), audio = new Audio();
+  const video = el("video", {controls: true, playsInline: true, preload: "metadata", src: v.file});
+  audio.loop = true; audio.volume = level;
+  side.append(el("h2", {textContent: v.title}));
+  const sync = () => {
+    if (!audio.src || video.paused) return audio.pause();
+    if (audio.duration) audio.currentTime = video.currentTime % audio.duration;
+    audio.play();
+  };
+  [{name: "No music", url: ""}, ...v.tracks].forEach(t => {
+    const label = el("label"), radio = el("input", {type: "radio", name: "v" + n, checked: !t.url});
+    radio.onchange = () => {
+      chosen[v.title] = t.name;
+      if (t.url){ audio.src = t.url; audio.onloadedmetadata = sync; }
+      else { audio.pause(); audio.removeAttribute("src"); }
+      report();
+    };
+    label.append(radio, " " + t.name);
+    side.append(label);
+  });
+  const slider = el("input", {type: "range", min: 0, max: 50, value: 10});
+  slider.oninput = () => { level = slider.value / 100; players.forEach(p => { p.audio.volume = level; p.slider.value = slider.value; }); report(); };
+  const row = el("label"); row.append("Music level ", slider); side.append(row);
+  players.push({video, audio, slider});
+  video.addEventListener("play", () => { players.forEach(p => p.video !== video && p.video.pause()); sync(); });
+  video.addEventListener("pause", () => audio.pause());
+  video.addEventListener("seeked", sync);
+  section.append(video, side);
+  document.getElementById("list").append(section);
+});
+document.getElementById("copy").onclick = () => navigator.clipboard.writeText(document.getElementById("picks").value);
+report();
+</script>

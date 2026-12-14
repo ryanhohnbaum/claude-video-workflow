@@ -1,0 +1,8 @@
+{
+  "title": "My first video",
+  "hook": ["YOUR HOOK", "GOES HERE?"],
+  "thumbnail_at": 1.0,
+  "music": "your-track.mp3",
+  "music_level": 0.1,
+  "music_options": []
+}
